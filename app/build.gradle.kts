@@ -53,6 +53,7 @@ dependencies {
 
     // This now correctly refers to the alias you added in libs.versions.toml
     implementation(libs.androidx.material.icons.extended)
+    implementation(libs.androidx.compose.foundation.layout)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

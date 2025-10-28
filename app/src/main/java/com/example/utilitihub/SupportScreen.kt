@@ -9,16 +9,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-// --- FIX: Remove unused ReceiptLong import ---
-// import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,8 +34,16 @@ fun SupportScreen(
     onNavigateToUsage: () -> Unit,
     onNavigateToNotifications: () -> Unit
 ) {
+    val context = LocalContext.current
+    var currentLanguage by remember { mutableStateOf(LanguageManager.getLanguage(context)) }
+
+    // Refresh UI when language changes
+    LaunchedEffect(currentLanguage) {
+        currentLanguage = LanguageManager.getLanguage(context)
+    }
+
     Scaffold(
-        topBar = { SupportTopBar(onNavigateBack) },
+        topBar = { SupportTopBar(onNavigateBack, currentLanguage) },
         bottomBar = {
             AppBottomNavigationBar(
                 currentRoute = "support",
@@ -44,7 +51,8 @@ fun SupportScreen(
                 onNavigateToBilling = onNavigateToBilling,
                 onNavigateToUsage = onNavigateToUsage,
                 onNavigateToNotifications = onNavigateToNotifications,
-                onNavigateToSupport = { /* Already here */ }
+                onNavigateToSupport = { /* Already here */ },
+                currentLanguage = currentLanguage
             )
         }
     ) { paddingValues ->
@@ -56,19 +64,19 @@ fun SupportScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(32.dp)
         ) {
-            ContactUsSection()
-            HelpSection()
+            ContactUsSection(currentLanguage)
+            HelpSection(currentLanguage)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SupportTopBar(onBackClick: () -> Unit) {
+fun SupportTopBar(onBackClick: () -> Unit, currentLanguage: String) {
     TopAppBar(
         title = {
             Text(
-                "Support",
+                StringResources.getString("support", currentLanguage),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
                 fontWeight = FontWeight.Bold
@@ -82,36 +90,42 @@ fun SupportTopBar(onBackClick: () -> Unit) {
                 )
             }
         },
-        actions = { Spacer(Modifier.width(48.dp)) } // Balance the centered title
+        actions = { Spacer(Modifier.width(48.dp)) }
     )
 }
 
 @Composable
-fun ContactUsSection() {
+fun ContactUsSection(currentLanguage: String) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Contact Us", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            StringResources.getString("contact_us", currentLanguage),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
         SupportItem(
-            title = "Submit a Ticket",
-            subtitle = "Submit a ticket for assistance",
+            title = StringResources.getString("submit_ticket", currentLanguage),
+            subtitle = StringResources.getString("submit_ticket", currentLanguage) + " for assistance",
             icon = Icons.Outlined.ConfirmationNumber
         )
         SupportItem(
-            title = "Submit Feedback",
-            subtitle = "Share your thoughts and suggestions",
-            // --- FIX: Use Icons.Default.ThumbUp ---
+            title = StringResources.getString("submit_feedback", currentLanguage),
+            subtitle = StringResources.getString("submit_feedback", currentLanguage) + " and suggestions",
             icon = Icons.Default.ThumbUp
         )
     }
 }
 
 @Composable
-fun HelpSection() {
+fun HelpSection(currentLanguage: String) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Help", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            StringResources.getString("help", currentLanguage),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
         SupportItem(
-            title = "FAQ",
+            title = StringResources.getString("faq", currentLanguage),
             subtitle = "Find answers to common questions",
-            // --- FIX: Use Icons.Default.Help ---
             icon = Icons.Default.Help
         )
     }

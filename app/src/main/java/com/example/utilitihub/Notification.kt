@@ -12,13 +12,12 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,9 +51,16 @@ fun NotificationsScreen(
     onNavigateToUsage: () -> Unit,
     onNavigateToSupport: () -> Unit
 ) {
+    val context = LocalContext.current
+    var currentLanguage by remember { mutableStateOf(LanguageManager.getLanguage(context)) }
+
+    // Refresh UI when language changes
+    LaunchedEffect(currentLanguage) {
+        currentLanguage = LanguageManager.getLanguage(context)
+    }
+
     Scaffold(
-        topBar = { NotificationsTopBar(onNavigateBack) },
-        // --- UPDATED: Use the new reusable bottom navigation bar ---
+        topBar = { NotificationsTopBar(onNavigateBack, currentLanguage) },
         bottomBar = {
             AppBottomNavigationBar(
                 currentRoute = "notifications",
@@ -62,7 +68,8 @@ fun NotificationsScreen(
                 onNavigateToBilling = onNavigateToBilling,
                 onNavigateToUsage = onNavigateToUsage,
                 onNavigateToNotifications = { /* Already here */ },
-                onNavigateToSupport = onNavigateToSupport
+                onNavigateToSupport = onNavigateToSupport,
+                currentLanguage = currentLanguage
             )
         }
     ) { paddingValues ->
@@ -81,16 +88,19 @@ fun NotificationsScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotificationsTopBar(onBackClick: () -> Unit) {
+fun NotificationsTopBar(onBackClick: () -> Unit, currentLanguage: String) {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf("All", "Unread", "Alerts")
+    val tabs = listOf(
+        StringResources.getString("all", currentLanguage),
+        StringResources.getString("unread", currentLanguage),
+        StringResources.getString("alerts_tab", currentLanguage)
+    )
 
     Column {
         TopAppBar(
             title = {
-                // --- FIXED: Title changed to "Alerts" and centered ---
                 Text(
-                    "Alerts",
+                    StringResources.getString("alerts", currentLanguage),
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
@@ -101,7 +111,7 @@ fun NotificationsTopBar(onBackClick: () -> Unit) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             },
-            actions = { Spacer(Modifier.width(48.dp)) }, // Balance the centered title
+            actions = { Spacer(Modifier.width(48.dp)) },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
         )
         TabRow(selectedTabIndex = selectedTabIndex) {
@@ -159,8 +169,6 @@ fun NotificationItem(notification: Notification) {
         )
     }
 }
-
-// --- DELETED: The old NotificationsBottomNav is no longer needed ---
 
 @Preview(showBackground = true)
 @Composable

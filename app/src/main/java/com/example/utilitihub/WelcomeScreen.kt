@@ -5,11 +5,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource // <-- Important import for the local image
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,6 +26,14 @@ import com.example.utilitihub.ui.theme.UtilitihubTheme
  */
 @Composable
 fun WelcomeScreen(onSignUpClicked: () -> Unit, onLogInClicked: () -> Unit) {
+    val context = LocalContext.current
+    val currentLanguage = remember { mutableStateOf(LanguageManager.getLanguage(context)) }
+
+    // Refresh when language changes
+    LaunchedEffect(currentLanguage.value) {
+        currentLanguage.value = LanguageManager.getLanguage(context)
+    }
+
     val primaryColor = Color(0xFF1193D4)
     val backgroundColor = MaterialTheme.colorScheme.background
 
@@ -48,7 +60,7 @@ fun WelcomeScreen(onSignUpClicked: () -> Unit, onLogInClicked: () -> Unit) {
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Welcome to Utilitihub",
+                    text = StringResources.getString("welcome", context),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -57,7 +69,7 @@ fun WelcomeScreen(onSignUpClicked: () -> Unit, onLogInClicked: () -> Unit) {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Manage your utility accounts, pay bills, and monitor usage all in one place. Get started today!",
+                    text = StringResources.getString("welcome_subtitle", context),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -73,7 +85,11 @@ fun WelcomeScreen(onSignUpClicked: () -> Unit, onLogInClicked: () -> Unit) {
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
                 ) {
-                    Text(text = "Sign Up", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = StringResources.getString("sign_up", context),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -89,7 +105,11 @@ fun WelcomeScreen(onSignUpClicked: () -> Unit, onLogInClicked: () -> Unit) {
                         contentColor = primaryColor
                     )
                 ) {
-                    Text(text = "Log In", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = StringResources.getString("log_in", context),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -104,7 +124,6 @@ fun WelcomeScreen(onSignUpClicked: () -> Unit, onLogInClicked: () -> Unit) {
         }
     }
 }
-
 
 @Preview(showBackground = true)
 @Composable
